@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-// Custom time picker (replaces <input type="time">). value is 'HH:MM' or '' for none.
 
+// Custom time picker (replaces <input type="time">). value is 'HH:MM' or '' for none.
 // Shown as 12-hour with AM/PM; the value stays 24-hour. Reuses the .select-* styles. Minutes go in steps of 5.
 interface TimePickerProps {
   value: string;
   onChange: (value: string) => void;
-  label: string; 
+  label: string;
   placeholder?: string;
 }
 
@@ -16,7 +16,6 @@ const MINUTES = Array.from({ length: 12 }, (_, i) => pad(i * 5));
 
 const to12 = (h24: number) => pad(h24 % 12 || 12);
 const to24 = (h12: string, period: string) => pad((Number(h12) % 12) + (period === 'PM' ? 12 : 0));
-
 
 export default function TimePicker({ value, onChange, label, placeholder = 'No expiry' }: TimePickerProps) {
   const [open, setOpen] = useState(false);
@@ -34,7 +33,8 @@ export default function TimePicker({ value, onChange, label, placeholder = 'No e
       col.scrollTop = el.offsetTop - col.clientHeight / 2;
     });
   }, [open]);
-// Close when focus or a click leaves the picker. Tab can move through the popup first.
+
+  // Close when focus or a click leaves the picker. Tab can move through the popup first.
   function onBlur(e: React.FocusEvent) {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
   }
@@ -57,6 +57,7 @@ export default function TimePicker({ value, onChange, label, placeholder = 'No e
     const active = document.activeElement as HTMLElement | null;
     const colIndex = cols.findIndex((col) => col.contains(active));
 
+    // If focus is on the trigger or action buttons, jump to the first column's selected (or first) button.
     if (colIndex === -1) {
       e.preventDefault();
       const firstCol = cols[0];
@@ -93,7 +94,8 @@ export default function TimePicker({ value, onChange, label, placeholder = 'No e
       target.focus();
     }
   }
-// Parts not chosen yet default to the current time.
+
+  // Parts not chosen yet default to the current time.
   const nowHour = new Date().getHours();
   const pickHour = (h: string) => onChange(`${to24(h, period || (nowHour < 12 ? 'AM' : 'PM'))}:${minute || '00'}`);
   const pickMinute = (m: string) => onChange(`${h24 || pad(nowHour)}:${m}`);
